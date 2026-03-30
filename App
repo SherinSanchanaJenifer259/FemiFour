@@ -1,0 +1,76 @@
+import React, { useState, useEffect } from 'react';
+import { UserProvider, useUser } from './components/UserContext';
+import { SimpleAuthScreen } from './components/SimpleAuthScreen';
+import { SimpleHome } from './components/SimpleHome';
+import { SymptomLogger } from './components/SymptomLogger';
+import { AITipsScreen } from './components/AITipsScreen';
+import { CycleTrackerScreen } from './components/CycleTrackerScreen';
+import { EducationScreen } from './components/EducationScreen';
+import { EmergencyScreen } from './components/EmergencyScreen';
+import { ReminderScreen } from './components/ReminderScreen';
+import { NearbyStores } from './components/NearbyStores';
+import { OrderPads } from './components/OrderPads';
+import { Loader2 } from 'lucide-react';
+
+function AppContent() {
+  const { isAuthenticated, isLoading } = useUser();
+  const [currentScreen, setCurrentScreen] = useState('home');
+
+  // Debug current app state
+  useEffect(() => {
+    console.log('App state:', { isLoading, isAuthenticated, currentScreen });
+  }, [isLoading, isAuthenticated, currentScreen]);
+
+  // Show loading screen
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#fef5f7] flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#E94B75] mx-auto mb-4" />
+          <p className="text-gray-600">Loading FemiFour...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show authentication screen if not authenticated
+  if (!isAuthenticated) {
+    return <SimpleAuthScreen onAuthSuccess={() => setCurrentScreen('home')} />;
+  }
+
+  // Render current screen
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'home':
+        return <SimpleHome onNavigate={setCurrentScreen} />;
+      case 'symptoms':
+        return <SymptomLogger onBack={() => setCurrentScreen('home')} onNavigate={setCurrentScreen} />;
+      case 'tips':
+        return <AITipsScreen onBack={() => setCurrentScreen('home')} />;
+      case 'cycle-tracker':
+        return <CycleTrackerScreen onBack={() => setCurrentScreen('home')} />;
+      case 'education':
+        return <EducationScreen onBack={() => setCurrentScreen('home')} />;
+      case 'emergency':
+        return <EmergencyScreen onBack={() => setCurrentScreen('home')} onNavigate={setCurrentScreen} />;
+      case 'reminder':
+        return <ReminderScreen onBack={() => setCurrentScreen('home')} />;
+      case 'nearby-stores':
+        return <NearbyStores onBack={() => setCurrentScreen('home')} />;
+      case 'order-pads':
+        return <OrderPads onBack={() => setCurrentScreen('home')} />;
+      default:
+        return <SimpleHome onNavigate={setCurrentScreen} />;
+    }
+  };
+
+  return <>{renderScreen()}</>;
+}
+
+export default function App() {
+  return (
+    <UserProvider>
+      <AppContent />
+    </UserProvider>
+  );
+}
